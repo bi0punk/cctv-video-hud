@@ -22,6 +22,8 @@ class CameraStream:
         self.fps_estimated = 0.0
         self.last_error = None
         self.last_frame_ts = 0.0
+        self.reconnect_delay = 1.0
+        self.max_reconnect_delay = 30.0
 
     def start(self):
         self.running = True
@@ -55,18 +57,26 @@ class CameraStream:
                 time.sleep(settings.frame_sleep_ms / 1000)
             else:
                 if self.cap is None or not self.cap.isOpened():
-                    self.last_error = "Cámara no disponible o RTSP no conecta. Reintentando."
-                    time.sleep(1)
+                    self.last_error = (
+                        f"Cámara no disponible o RTSP no conecta. "
+                        f"Reintentando en {self.reconnect_delay:.0f}s."
+                    )
+                    time.sleep(self.reconnect_delay)
+                    self.reconnect_delay = min(self.reconnect_delay * 2, self.max_reconnect_delay)
                     self.cap = self._open()
                     continue
                 ok, frame = self.cap.read()
                 if not ok or frame is None:
-                    self.last_error = "No se pudo leer frame RTSP. Reabriendo cámara."
+                    self.last_error = (
+                        f"No se pudo leer frame RTSP. Reabriendo en {self.reconnect_delay:.0f}s."
+                    )
                     with contextlib.suppress(Exception):
                         self.cap.release()
                     self.cap = None
-                    time.sleep(1)
+                    time.sleep(self.reconnect_delay)
+                    self.reconnect_delay = min(self.reconnect_delay * 2, self.max_reconnect_delay)
                     continue
+                self.reconnect_delay = 1.0
             frames += 1
             now = time.time()
             self.last_frame_ts = now

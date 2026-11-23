@@ -33,7 +33,7 @@ Proyecto completo para mostrar una transmisión de cámara RTSP real con un marc
 - HUD web vs HUD quemado: overlay en navegador o directamente en el frame.
 - Modo demo sin cámara para desarrollo/pruebas.
 - Docker listo: `docker compose up --build`.
-- Fallos resilientes: reconexión automática con backoff.
+- Fallos resilientes: reconexión automática con backoff exponencial (1s → 30s).
 - Unidad systemd opcional.
 - Herramienta CLI para probar el RTSP antes de la web.
 
@@ -111,7 +111,7 @@ cp .env.example .env
 python app.py
 ```
 
-Abrir: `http://127.0.0.1:5000`
+Abrir: `http://127.0.0.1:5000` (el `.env.example` usa `CAMERA_SOURCE=demo`, así que el quickstart muestra video sin cámara).
 
 ## Uso
 
